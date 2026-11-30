@@ -7,3 +7,4 @@ xcuserdata/
 *.xcodeproj/
 Config/Local.xcconfig
 .vercel
+.env*
