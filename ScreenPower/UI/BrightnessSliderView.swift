@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Capsule brightness slider with the ScreenPower amber fill (sun icon inside the left end).
+/// Capsule brightness slider with the ScreenPower sage fill (sun icon inside the left end).
 /// External displays synced with the built-in display also show a clickable offset pill to reset calibration.
 struct BrightnessSliderView: View {
     let service: BrightnessService
@@ -58,7 +58,7 @@ struct BrightnessSliderView: View {
                 }
                 Text(verbatim: isProbing ? "…" : BrightnessSync.percentLabel(currentLevel))
                     .font(.system(size: 12, weight: .semibold).monospacedDigit())
-                    .foregroundStyle(Theme.ember)
+                    .foregroundStyle(Theme.accentText)
             }
 
             capsuleSlider
@@ -84,7 +84,7 @@ struct BrightnessSliderView: View {
             ZStack(alignment: .leading) {
                 // Background capsule track
                 Capsule()
-                    .fill(Color.primary.opacity(colorScheme == .dark ? 0.15 : 0.11))
+                    .fill(Theme.track)
                     .overlay(
                         Capsule()
                             .strokeBorder(Color.primary.opacity(colorScheme == .dark ? 0.12 : 0.08), lineWidth: 0.5)
@@ -92,7 +92,7 @@ struct BrightnessSliderView: View {
 
                 Capsule()
                     .fill(Theme.power)
-                    .shadow(color: Theme.ember.opacity(colorScheme == .dark ? 0.35 : 0.25), radius: 3, x: 0, y: 0.5)
+                    .shadow(color: Theme.sage.opacity(colorScheme == .dark ? 0.35 : 0.25), radius: 3, x: 0, y: 0.5)
                     .frame(width: fillWidth, height: trackHeight)
                     .overlay(alignment: .trailing) {
                         Circle()

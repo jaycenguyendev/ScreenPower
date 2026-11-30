@@ -76,7 +76,7 @@ struct ScaleSliderView: View {
             if let current = display.current, display.currentStopIndex == nil {
                 Text("Now \(current.width)×\(current.height) at 1x (not HiDPI). Pick a size to make text sharper.")
                     .font(.system(size: 12))
-                    .foregroundStyle(Theme.ember)
+                    .foregroundStyle(Theme.caution)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

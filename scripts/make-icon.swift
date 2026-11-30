@@ -38,63 +38,54 @@ struct Monitor: View {
 }
 
 struct IconArt: View {
-    static let amber = Color(red: 1.00, green: 0.74, blue: 0.10)
-    static let ember = Color(red: 1.00, green: 0.42, blue: 0.08)
+    static let forest = Color(red: 0x2F / 255, green: 0x4A / 255, blue: 0x3E / 255)
+    static let sage = Color(red: 0x6F / 255, green: 0x8F / 255, blue: 0x7A / 255)
+    static let sageLight = Color(red: 0xA8 / 255, green: 0xC3 / 255, blue: 0xA0 / 255)
+    static let sand = Color(red: 0xD9 / 255, green: 0xC9 / 255, blue: 0xA8 / 255)
+    static let cream = Color(red: 0xF4 / 255, green: 0xF0 / 255, blue: 0xE6 / 255)
 
     var body: some View {
         ZStack {
-            // Background squircle: warm charcoal
+            // Background squircle: cream paper
             RoundedRectangle(cornerRadius: 185, style: .continuous)
-                .fill(LinearGradient(
-                    colors: [Color(red: 0.17, green: 0.13, blue: 0.11), Color(red: 0.05, green: 0.04, blue: 0.04)],
-                    startPoint: .top, endPoint: .bottom
-                ))
+                .fill(LinearGradient(colors: [Self.cream, Self.sand], startPoint: .top, endPoint: .bottom))
                 .overlay(
                     RoundedRectangle(cornerRadius: 185, style: .continuous)
-                        .fill(RadialGradient(
-                            colors: [Self.ember.opacity(0.35), .clear],
-                            center: UnitPoint(x: 0.5, y: 0.55), startRadius: 0, endRadius: 520
-                        ))
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 185, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.10), lineWidth: 3)
+                        .strokeBorder(Color.white.opacity(0.5), lineWidth: 3)
                 )
                 .frame(width: 824, height: 824)
-                .shadow(color: .black.opacity(0.35), radius: 18, y: 12)
+                .shadow(color: .black.opacity(0.25), radius: 18, y: 12)
 
             Monitor(
                 screen: AnyView(
                     ZStack {
-                        LinearGradient(colors: [Self.amber, Self.ember], startPoint: .topLeading, endPoint: .bottomTrailing)
+                        LinearGradient(colors: [Self.sageLight, Self.sage], startPoint: .topLeading, endPoint: .bottomTrailing)
                         PixelGrid(spacing: 14)
-                            .stroke(Color.white.opacity(0.08), lineWidth: 1.5)
+                            .stroke(Color.white.opacity(0.10), lineWidth: 1.5)
                         Bolt()
-                            .fill(Color.white)
+                            .fill(Self.cream)
                             .frame(width: 150, height: 220)
-                            .shadow(color: .white.opacity(0.7), radius: 20)
-                            .shadow(color: Color(red: 0.45, green: 0.15, blue: 0.0).opacity(0.5), radius: 6, y: 6)
-                        LinearGradient(colors: [Color.white.opacity(0.25), .clear], startPoint: .top, endPoint: .center)
+                            .shadow(color: Self.forest.opacity(0.45), radius: 8, y: 6)
+                        LinearGradient(colors: [Color.white.opacity(0.22), .clear], startPoint: .top, endPoint: .center)
                     }
                 ),
-                bezel: Color(red: 0.12, green: 0.11, blue: 0.10),
-                standTint: Color(red: 0.55, green: 0.50, blue: 0.46)
+                bezel: Self.forest,
+                standTint: Self.sage
             )
             .scaleEffect(1.12)
             .offset(y: 30)
 
-            // Power key badge
             ZStack {
                 Circle()
-                    .fill(Color(red: 0.10, green: 0.09, blue: 0.08))
-                    .overlay(Circle().strokeBorder(Self.amber, lineWidth: 10))
+                    .fill(Self.forest)
+                    .overlay(Circle().strokeBorder(Self.cream, lineWidth: 10))
                 PowerGlyph()
-                    .stroke(Self.amber, style: StrokeStyle(lineWidth: 16, lineCap: .round))
+                    .stroke(Self.sageLight, style: StrokeStyle(lineWidth: 16, lineCap: .round))
                     .frame(width: 70, height: 70)
                     .offset(y: 6)
             }
             .frame(width: 170, height: 170)
-            .shadow(color: .black.opacity(0.5), radius: 14, y: 8)
+            .shadow(color: Self.forest.opacity(0.35), radius: 14, y: 8)
             .offset(x: 250, y: -230)
         }
         .frame(width: 1024, height: 1024)

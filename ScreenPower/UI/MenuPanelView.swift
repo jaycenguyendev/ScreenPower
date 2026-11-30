@@ -12,7 +12,7 @@ struct MenuPanelView: View {
             if !model.blackOut.isSupported {
                 Label("Turning displays off isn't available on this Mac.", systemImage: "exclamationmark.triangle.fill")
                     .font(.system(size: 12))
-                    .foregroundStyle(Theme.ember)
+                    .foregroundStyle(Theme.caution)
             }
 
             ForEach(liveDisplays) { display in
@@ -28,7 +28,7 @@ struct MenuPanelView: View {
         .padding(16)
         .frame(width: Theme.panelWidth)
         .fixedSize(horizontal: false, vertical: true)
-        .tint(Theme.ember)
+        .tint(Theme.sage)
         .onAppear {
             model.brightness.refreshVisibleValues()
         }
@@ -132,10 +132,10 @@ private struct FooterView: View {
                         .font(.system(size: 12).monospacedDigit())
                         .opacity(0.8)
                 }
-                .foregroundStyle(.white)
+                .foregroundStyle(Theme.cream)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .background(Capsule().fill(Theme.power))
+                .background(Capsule().fill(Theme.ctaFill))
                 .contentShape(Capsule())
             }
             .buttonStyle(.plain)

@@ -64,7 +64,7 @@ struct DisplayCardView: View {
                     if display.isBuiltin, model.hiDPI.isInstalled(display) {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .font(.system(size: 11))
-                            .foregroundStyle(Theme.ember)
+                            .foregroundStyle(Theme.caution)
                     }
                     Spacer()
                     Text(verbatim: previewScaleReadout ?? currentScaleSummary)
@@ -108,8 +108,8 @@ struct DisplayCardView: View {
     }
 
     private var scaleSummaryColor: Color {
-        if previewScaleReadout != nil { return Theme.ember }
-        if let current = display.current, !current.isHiDPI { return Theme.ember }
+        if previewScaleReadout != nil { return Theme.accentText }
+        if let current = display.current, !current.isHiDPI { return Theme.caution }
         return .secondary
     }
 
@@ -221,7 +221,7 @@ struct DisplayCardView: View {
         return HStack(spacing: 10) {
             Image(systemName: display.isBuiltin ? "exclamationmark.triangle.fill" : (installed ? "checkmark.seal.fill" : "wand.and.stars"))
                 .font(.system(size: 16))
-                .foregroundStyle(display.isBuiltin ? AnyShapeStyle(Theme.ember) : (installed ? AnyShapeStyle(Theme.amber) : AnyShapeStyle(.secondary)))
+                .foregroundStyle(display.isBuiltin ? AnyShapeStyle(Theme.caution) : (installed ? AnyShapeStyle(Theme.sage) : AnyShapeStyle(.secondary)))
             VStack(alignment: .leading, spacing: 2) {
                 Text("Flexible HiDPI")
                     .font(.system(size: 13, weight: .medium))
