@@ -170,6 +170,7 @@ h2 { font-size: clamp(34px, 5vw, 56px); line-height: 1.05; letter-spacing: -.035
 .chips span { font-size: 12px; font-weight: 600; color: var(--soft); padding: 4px 10px; border-radius: 999px; background: rgba(168, 195, 160, .08); border: 1px solid var(--line); }
 
 /* playground */
+#try { padding-top: 50px; }
 .play { display: grid; grid-template-columns: 1.5fr 1fr; gap: 22px; align-items: start; }
 .play-stage { position: relative; border-radius: 26px; border: 1px solid var(--line); background: radial-gradient(70% 90% at 50% 110%, rgba(111, 143, 122, .3), transparent 60%), #0E1511; padding: 76px 28px 34px; }
 .play-stage .menubar { top: 18px; left: 18px; right: 18px; }
@@ -320,9 +321,9 @@ footer nav a:hover { color: var(--text); }
   <div class="wrap">
     <a class="brand" href="#top"><img src="favicon.png" alt="">ScreenPower</a>
     <nav class="pills" aria-label="Sections">
+      <a href="#try">Try it</a>
       <a href="#tour">Tour</a>
       <a href="#features">Features</a>
-      <a href="#try">Try it</a>
       <a href="#install">Install</a>
       <a href="#faq">FAQ</a>
     </nav>
@@ -340,7 +341,7 @@ footer nav a:hover { color: var(--text); }
     <p class="lead reveal">ScreenPower turns any monitor fully off, sets real hardware brightness on every screen, and makes 1440p and 4K look Retina-sharp. All from one click in the menu bar.</p>
     <div class="cta reveal">
       <a class="btn btn-primary" href="#install"><svg class="i"><use href="#down"/></svg>Get ScreenPower</a>
-      <a class="btn btn-ghost" href="https://github.com/jaycenguyendev/ScreenPower"><svg class="i"><use href="#gh"/></svg>View on GitHub</a>
+      <a class="btn btn-ghost" href="#try"><svg class="i"><use href="#power"/></svg>Try it live</a>
     </div>
     <div class="status reveal"><span class="live"></span>Runs fully offline · no telemetry</div>
     <div class="fine reveal">macOS 14 Sonoma or later · Apple silicon · MIT licensed</div>
@@ -368,6 +369,67 @@ footer nav a:hover { color: var(--text); }
         </div>
       </div>
     </div>
+  </div>
+</section>
+
+<section id="try">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="kicker">Try it here</span>
+      <h2>Feel the <span class="grad dot-end">power</span></h2>
+      <p>This is a live mock of the ScreenPower menu. Power a screen off, drag the brightness, turn on sync.</p>
+    </div>
+    <div class="play reveal">
+      <div class="play-stage">
+        <div class="menubar"><span class="mb-l"><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span></span><span class="mb-r"><svg aria-hidden="true"><use href="#wifi"/></svg><svg aria-hidden="true" style="width:22px"><use href="#battery"/></svg><span class="bolt" id="mb-bolt" title="ScreenPower"><svg><use href="#bolt"/></svg></span><span>Wed 9:41</span></span></div>
+        <div class="play-desk">
+          <div class="monitor laptop">
+            <div class="bezel"><div class="screen" id="scr-0"><div class="wall"></div>
+              <div class="win" data-home="0" style="left:10%;top:14%;width:50%;height:56%"><i></i><i></i><i></i></div>
+              <div class="win guest" data-from="1" style="left:44%;top:34%;width:46%;height:52%;opacity:0;transform:scale(.8)"><i></i><i></i><i></i></div>
+              <div class="dim"></div><div class="nosignal">NO SIGNAL</div>
+            </div></div>
+            <div class="base"></div>
+            <div class="screen-label">Built-in display</div>
+          </div>
+          <div class="monitor ext">
+            <div class="bezel"><div class="screen" id="scr-1"><div class="wall b"></div>
+              <div class="win" data-home="1" id="ext-win" style="left:8%;top:12%;width:54%;height:64%"><i></i><i></i><i></i></div>
+              <div class="win guest" data-from="0" style="left:50%;top:30%;width:42%;height:54%;opacity:0;transform:scale(.8)"><i></i><i></i><i></i></div>
+              <div class="dim"></div><div class="nosignal">NO SIGNAL</div>
+            </div></div>
+            <div class="stand"></div><div class="foot"></div>
+            <div class="screen-label">Studio 27"</div>
+          </div>
+        </div>
+        <div class="toast" id="toast">ScreenPower won't turn off the last visible display</div>
+      </div>
+
+      <div class="panel" aria-label="ScreenPower menu demo">
+        <div class="p-head"><span class="logo"><svg class="i" style="width:16px;height:16px"><use href="#bolt"/></svg></span><div><b>ScreenPower</b><small id="p-status">2 displays on</small></div></div>
+
+        <div class="d-card" id="card-0">
+          <div class="d-row"><span class="ic main"><svg class="i"><use href="#laptop"/></svg></span><div class="nm"><b>Built-in display</b><span>3024×1964 · 254 PPI</span></div><button class="pkey" data-power="0" aria-label="Power off built-in display"><svg class="i" style="width:15px;height:15px"><use href="#power"/></svg></button></div>
+          <div class="lbl"><span>Brightness</span><em id="pct-0">80%</em></div>
+          <input type="range" min="0" max="100" value="80" id="br-0" aria-label="Built-in brightness">
+        </div>
+
+        <div class="d-card" id="card-1">
+          <div class="d-row"><span class="ic"><svg class="i"><use href="#display"/></svg></span><div class="nm"><b>Studio 27"</b><span>2560×1440 · 109 PPI</span></div><button class="pkey" data-power="1" aria-label="Power off Studio 27 inch"><svg class="i" style="width:15px;height:15px"><use href="#power"/></svg></button></div>
+          <div class="lbl"><span>Brightness <button class="offset" id="offset" hidden title="Reset offset"></button></span><em id="pct-1">60%</em></div>
+          <input type="range" min="0" max="100" value="60" id="br-1" aria-label="Studio 27 inch brightness">
+          <div class="lbl"><span>UI size</span><em id="scale-lbl">1920×1080</em></div>
+          <input type="range" class="thin" min="0" max="4" step="1" value="2" id="scale" aria-label="UI size">
+          <div class="scale-ends"><span>Larger text</span><span>More space</span></div>
+        </div>
+
+        <div class="offlist" id="offlist"></div>
+
+        <div class="setting"><span>Sync brightness across displays</span><label class="switch"><input type="checkbox" id="sync"><span></span></label></div>
+        <button class="btn btn-primary btn-sm allon" id="allon"><span style="display:flex;align-items:center;gap:8px"><svg class="i"><use href="#power"/></svg>Power on all displays</span><kbd>⌃⌥⌘0</kbd></button>
+      </div>
+    </div>
+    <p class="hint reveal">Real shortcuts in the app: <kbd class="k">⌃⌥⌘0</kbd> powers every display on, <kbd class="k">⌃⌥⌘B</kbd> powers off the one under your pointer.</p>
   </div>
 </section>
 
@@ -478,66 +540,6 @@ footer nav a:hover { color: var(--text); }
   </div>
 </section>
 
-<section id="try">
-  <div class="wrap">
-    <div class="head reveal">
-      <span class="kicker">Try it here</span>
-      <h2>Feel the <span class="grad dot-end">power</span></h2>
-      <p>This is a live mock of the ScreenPower menu. Power a screen off, drag the brightness, turn on sync.</p>
-    </div>
-    <div class="play reveal">
-      <div class="play-stage">
-        <div class="menubar"><span class="mb-l"><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span></span><span class="mb-r"><svg aria-hidden="true"><use href="#wifi"/></svg><svg aria-hidden="true" style="width:22px"><use href="#battery"/></svg><span class="bolt" id="mb-bolt" title="ScreenPower"><svg><use href="#bolt"/></svg></span><span>Wed 9:41</span></span></div>
-        <div class="play-desk">
-          <div class="monitor laptop">
-            <div class="bezel"><div class="screen" id="scr-0"><div class="wall"></div>
-              <div class="win" data-home="0" style="left:10%;top:14%;width:50%;height:56%"><i></i><i></i><i></i></div>
-              <div class="win guest" data-from="1" style="left:44%;top:34%;width:46%;height:52%;opacity:0;transform:scale(.8)"><i></i><i></i><i></i></div>
-              <div class="dim"></div><div class="nosignal">NO SIGNAL</div>
-            </div></div>
-            <div class="base"></div>
-            <div class="screen-label">Built-in display</div>
-          </div>
-          <div class="monitor ext">
-            <div class="bezel"><div class="screen" id="scr-1"><div class="wall b"></div>
-              <div class="win" data-home="1" id="ext-win" style="left:8%;top:12%;width:54%;height:64%"><i></i><i></i><i></i></div>
-              <div class="win guest" data-from="0" style="left:50%;top:30%;width:42%;height:54%;opacity:0;transform:scale(.8)"><i></i><i></i><i></i></div>
-              <div class="dim"></div><div class="nosignal">NO SIGNAL</div>
-            </div></div>
-            <div class="stand"></div><div class="foot"></div>
-            <div class="screen-label">Studio 27"</div>
-          </div>
-        </div>
-        <div class="toast" id="toast">ScreenPower won't turn off the last visible display</div>
-      </div>
-
-      <div class="panel" aria-label="ScreenPower menu demo">
-        <div class="p-head"><span class="logo"><svg class="i" style="width:16px;height:16px"><use href="#bolt"/></svg></span><div><b>ScreenPower</b><small id="p-status">2 displays on</small></div></div>
-
-        <div class="d-card" id="card-0">
-          <div class="d-row"><span class="ic main"><svg class="i"><use href="#laptop"/></svg></span><div class="nm"><b>Built-in display</b><span>3024×1964 · 254 PPI</span></div><button class="pkey" data-power="0" aria-label="Power off built-in display"><svg class="i" style="width:15px;height:15px"><use href="#power"/></svg></button></div>
-          <div class="lbl"><span>Brightness</span><em id="pct-0">80%</em></div>
-          <input type="range" min="0" max="100" value="80" id="br-0" aria-label="Built-in brightness">
-        </div>
-
-        <div class="d-card" id="card-1">
-          <div class="d-row"><span class="ic"><svg class="i"><use href="#display"/></svg></span><div class="nm"><b>Studio 27"</b><span>2560×1440 · 109 PPI</span></div><button class="pkey" data-power="1" aria-label="Power off Studio 27 inch"><svg class="i" style="width:15px;height:15px"><use href="#power"/></svg></button></div>
-          <div class="lbl"><span>Brightness <button class="offset" id="offset" hidden title="Reset offset"></button></span><em id="pct-1">60%</em></div>
-          <input type="range" min="0" max="100" value="60" id="br-1" aria-label="Studio 27 inch brightness">
-          <div class="lbl"><span>UI size</span><em id="scale-lbl">1920×1080</em></div>
-          <input type="range" class="thin" min="0" max="4" step="1" value="2" id="scale" aria-label="UI size">
-          <div class="scale-ends"><span>Larger text</span><span>More space</span></div>
-        </div>
-
-        <div class="offlist" id="offlist"></div>
-
-        <div class="setting"><span>Sync brightness across displays</span><label class="switch"><input type="checkbox" id="sync"><span></span></label></div>
-        <button class="btn btn-primary btn-sm allon" id="allon"><span style="display:flex;align-items:center;gap:8px"><svg class="i"><use href="#power"/></svg>Power on all displays</span><kbd>⌃⌥⌘0</kbd></button>
-      </div>
-    </div>
-    <p class="hint reveal">Real shortcuts in the app: <kbd class="k">⌃⌥⌘0</kbd> powers every display on, <kbd class="k">⌃⌥⌘B</kbd> powers off the one under your pointer.</p>
-  </div>
-</section>
 
 <section id="install">
   <div class="wrap">
