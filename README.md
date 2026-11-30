@@ -21,9 +21,9 @@ No network access, no telemetry, no account.
 
 ## Install
 
-1. Download **[ScreenPower-1.0.0.dmg](https://github.com/jaycenguyendev/ScreenPower/releases/download/v1.0.0/ScreenPower-1.0.0.dmg)**
-   (or the latest from the [Releases page](https://github.com/jaycenguyendev/ScreenPower/releases/latest)), open it and drag
-   **ScreenPower.app** into **Applications**.
+1. Download **[ScreenPower.dmg](https://github.com/jaycenguyendev/ScreenPower/releases/latest/download/ScreenPower.dmg)** (latest release, see the
+   [Releases page](https://github.com/jaycenguyendev/ScreenPower/releases/latest)), open it and drag
+   **ScreenPower** onto the **Applications** folder in the window that opens.
 2. ScreenPower is ad-hoc signed and not notarized, so macOS blocks the first launch. Click **Done**, then
    **Open Anyway** in **System Settings → Privacy & Security**, or run
    `xattr -dr com.apple.quarantine /Applications/ScreenPower.app`.
@@ -150,7 +150,8 @@ Tag the commit (`git tag v1.2.3`), run `VERSION=1.2.3 make release`, and upload 
 
 The website in `docs/` deploys to https://screenpower.vercel.app automatically on every push to `main`
 (Vercel project `screenpower`, output directory `docs`, configured in `vercel.json`). Pushes to other
-branches get a preview URL. When a release ships, update the DMG links in `docs/index.html`.
+branches get a preview URL. Download links use `releases/latest/download/ScreenPower.dmg`, so a new release needs no website change
+(only the version in the hero badge). `make release` also writes that versionless `ScreenPower.dmg`; attach it to every release.
 
 ### How it works
 

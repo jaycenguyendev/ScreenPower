@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the release app without a certificate (ad-hoc signature) and packages it:
-#   dist/ScreenPower-<version>.dmg     (app + Applications shortcut + install notes)
+#   dist/ScreenPower-<version>.dmg     (drag-to-Applications window, see scripts/dmg/)
 #   dist/ScreenPower-<version>.zip
 #   dist/ScreenPower-<version>.sha256  (checksums of both)
 #
@@ -42,49 +42,21 @@ mkdir -p dist
 ditto -c -k --keepParent "$APP" "dist/$NAME-$VERSION.zip"
 
 echo "==> DMG"
-STAGE="build/dmg"
-rm -rf "$STAGE" && mkdir -p "$STAGE"
-ditto "$APP" "$STAGE/$NAME.app"
-ln -s /Applications "$STAGE/Applications"
-cat > "$STAGE/Read Me First.txt" <<'NOTES'
-INSTALLING SCREENPOWER
+# dmgbuild writes the Finder window layout (background, icon positions) without scripting Finder.
+DMG_VENV="build/dmg-venv"
+[ -x "$DMG_VENV/bin/dmgbuild" ] || { python3 -m venv "$DMG_VENV" && "$DMG_VENV/bin/pip" install -q "dmgbuild==2.0.0"; }
+[ -f scripts/dmg/background.tiff ] || {
+  swift scripts/make-dmg-background.swift scripts/dmg
+  tiffutil -cathidpicheck scripts/dmg/background.png scripts/dmg/background@2x.png -out scripts/dmg/background.tiff
+}
+rm -f "dist/$NAME-$VERSION.dmg"
+"$DMG_VENV/bin/dmgbuild" -s scripts/dmg/settings.py \
+  -D app="$APP" -D icon="$APP/Contents/Resources/AppIcon.icns" \
+  "$NAME $VERSION" "dist/$NAME-$VERSION.dmg"
 
-1. Drag ScreenPower.app into the Applications folder (the shortcut next to it).
-2. Open ScreenPower from Applications. macOS will say "ScreenPower" Not Opened:
-   Apple could not verify "ScreenPower" is free of malware... This is normal for
-   every app that is not notarized by Apple; it does not mean malware was found.
-   - Click "Done" (not "Move to Trash").
-   - Open System Settings → Privacy & Security, scroll to Security and click
-     "Open Anyway", then confirm with your password or Touch ID.
-   - Or run in Terminal:
-       xattr -dr com.apple.quarantine /Applications/ScreenPower.app
-   To check the download, compare `shasum -a 256` with the .sha256 file.
-3. ScreenPower lives in the menu bar (the bolt icon). Requires an Apple
-   Silicon Mac and macOS 14 or later.
-
-If a display stays dark: press Control-Option-Command-0, or open ScreenPower and
-click Power On, or unplug and replug that display's cable.
-
-Source code and the latest version: https://github.com/jaycenguyendev/ScreenPower
-MIT License © 2026 ScreenPower
-NOTES
-
-# Volume icon: build read-write, give the mounted volume the app's icon, then compress.
-RW="build/$NAME-rw.dmg"
-rm -f "$RW" "dist/$NAME-$VERSION.dmg"
-hdiutil create -quiet -volname "$NAME $VERSION" -srcfolder "$STAGE" -fs HFS+ -format UDRW -ov "$RW"
-MOUNT=$(hdiutil attach -nobrowse -noautoopen -readwrite "$RW" 2>/dev/null | awk -F'\t' '/\/Volumes\// {print $NF}')
-if [ -n "$MOUNT" ]; then
-  if SETFILE=$(xcrun -f SetFile 2>/dev/null); then
-    cp "$APP/Contents/Resources/AppIcon.icns" "$MOUNT/.VolumeIcon.icns"
-    "$SETFILE" -a C "$MOUNT"
-  fi
-  hdiutil detach -quiet "$MOUNT"
-fi
-hdiutil convert -quiet "$RW" -format UDZO -imagekey zlib-level=9 -o "dist/$NAME-$VERSION.dmg"
-rm -f "$RW"
-
-(cd dist && shasum -a 256 "$NAME-$VERSION.dmg" "$NAME-$VERSION.zip" > "$NAME-$VERSION.sha256")
+# A versionless copy keeps https://github.com/<owner>/ScreenPower/releases/latest/download/ScreenPower.dmg stable.
+cp "dist/$NAME-$VERSION.dmg" "dist/$NAME.dmg"
+(cd dist && shasum -a 256 "$NAME-$VERSION.dmg" "$NAME.dmg" "$NAME-$VERSION.zip" > "$NAME-$VERSION.sha256")
 
 echo "==> Done"
 echo "Architectures: $(lipo -archs "$APP/Contents/MacOS/$NAME")"
