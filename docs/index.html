@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScreenPower — every display, under your thumb</title>
+<meta name="description" content="A free, open-source macOS menu bar app to power displays fully off, control real hardware brightness on any monitor, and get sharp HiDPI scaling. Runs fully offline.">
+<meta name="theme-color" content="#0B100D">
+<meta property="og:title" content="ScreenPower">
+<meta property="og:description" content="Power displays off, sync brightness, and get sharp HiDPI scaling on macOS. Free and open source.">
+<meta property="og:image" content="icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0B100D;
+  --bg-2: #0F1612;
+  --card: #131B17;
+  --card-2: #18221D;
+  --line: rgba(168, 195, 160, 0.12);
+  --line-2: rgba(168, 195, 160, 0.22);
+  --text: #EEF0E8;
+  --soft: #A6B3AA;
+  --muted: #6F7D74;
+  --forest: #2F4A3E;
+  --sage: #6F8F7A;
+  --sage-l: #A8C3A0;
+  --mint: #CDE6C7;
+  --sand: #D9C9A8;
+  --cream: #F4F0E6;
+  --clay: #D9A06C;
+  --grad: linear-gradient(92deg, #CDE6C7 0%, #A8C3A0 45%, #D9C9A8 100%);
+  --sans: "Manrope", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+a { color: inherit; }
+img { max-width: 100%; height: auto; display: block; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+.grad { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.dot-end::after { content: "."; color: var(--sand); -webkit-text-fill-color: var(--sand); }
+svg.i { width: 18px; height: 18px; flex: none; }
+
+/* ambient glow */
+.glow { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55; pointer-events: none; animation: drift 18s ease-in-out infinite alternate; }
+@keyframes drift { to { transform: translate(40px, -30px) scale(1.08); } }
+
+/* nav */
+header.nav { position: sticky; top: 0; z-index: 50; padding: 14px 0; transition: background .3s, border-color .3s; border-bottom: 1px solid transparent; }
+header.nav.scrolled { background: rgba(11, 16, 13, .72); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); border-color: var(--line); }
+header.nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; text-decoration: none; letter-spacing: -.01em; }
+.brand img { width: 30px; height: 30px; }
+.pills { display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(24, 34, 29, .7); border: 1px solid var(--line); }
+.pills a { padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--soft); text-decoration: none; transition: background .2s, color .2s; }
+.pills a:hover { color: var(--text); }
+.pills a.active { background: var(--cream); color: var(--forest); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; border-radius: 999px; font: 700 15px/1 var(--sans); text-decoration: none; border: 0; cursor: pointer; transition: transform .15s ease, box-shadow .2s ease, background .2s; }
+.btn:hover { transform: translateY(-2px); }
+.btn-primary { color: #0E1611; background: linear-gradient(135deg, #CDE6C7, #8DAE8E); box-shadow: 0 10px 30px -10px rgba(141, 174, 142, .7); }
+.btn-primary:hover { box-shadow: 0 14px 36px -10px rgba(141, 174, 142, .9); }
+.btn-light { background: var(--cream); color: var(--forest); }
+.btn-ghost { background: rgba(24, 34, 29, .8); color: var(--text); border: 1px solid var(--line-2); }
+.btn-sm { padding: 9px 16px; font-size: 14px; }
+
+/* hero */
+.hero { position: relative; padding: 70px 0 40px; text-align: center; isolation: isolate; overflow-x: clip; }
+.badge { display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border-radius: 999px; background: rgba(24, 34, 29, .8); border: 1px solid var(--line); font-size: 13px; color: var(--soft); }
+.badge b { background: var(--sage-l); color: #0E1611; padding: 3px 9px; border-radius: 999px; font-size: 12px; }
+h1 { font-size: clamp(44px, 7.6vw, 96px); line-height: 1; letter-spacing: -.045em; margin: 26px auto 22px; font-weight: 800; }
+.hero p.lead { max-width: 600px; margin: 0 auto 32px; color: var(--soft); font-size: 19px; }
+.cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.status { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; color: var(--soft); background: rgba(15, 22, 18, .7); }
+.live { width: 8px; height: 8px; border-radius: 50%; background: #8FD18C; box-shadow: 0 0 0 0 rgba(143, 209, 140, .6); animation: pulse 2s infinite; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(143, 209, 140, 0); } 100% { box-shadow: 0 0 0 0 rgba(143, 209, 140, 0); } }
+.fine { margin-top: 14px; font-size: 13px; color: var(--muted); }
+
+/* hero stage */
+.stage { position: relative; margin: 64px auto 0; max-width: 1040px; padding: 0 0 120px; }
+.horizon { position: absolute; left: 50%; top: 38%; width: 140%; aspect-ratio: 2.2 / 1; transform: translateX(-50%); border-radius: 50%; border-top: 1px solid rgba(205, 230, 199, .35); background: radial-gradient(ellipse at 50% 0%, rgba(111, 143, 122, .28), transparent 60%); z-index: -1; }
+.desk { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 26px; padding-right: 310px; }
+.menubar { position: absolute; top: -40px; left: 0; right: 0; height: 30px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 12px; border-radius: 10px; background: rgba(30, 41, 35, .78); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--line); font-size: 12.5px; color: var(--text); white-space: nowrap; overflow: hidden; }
+.mb-l, .mb-r { display: flex; align-items: center; gap: 16px; }
+.mb-l b { font-weight: 800; }
+.mb-l span { color: var(--soft); font-weight: 500; }
+.mb-r svg { width: 15px; height: 15px; color: var(--soft); }
+.menubar .bolt { display: grid; place-items: center; width: 28px; height: 22px; border-radius: 6px; background: rgba(205, 230, 199, .22); color: var(--mint); box-shadow: inset 0 0 0 1px rgba(205, 230, 199, .18); }
+.menubar .bolt svg { width: 13px; height: 13px; color: var(--mint); }
+.popover { position: absolute; right: 0; top: 4px; width: 280px; z-index: 3; border-radius: 16px; overflow: hidden; box-shadow: 0 40px 80px -20px rgba(0, 0, 0, .8), 0 0 0 1px rgba(205, 230, 199, .14); animation: float 6s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-10px); } }
+
+/* monitors */
+.monitor { position: relative; }
+.monitor .bezel { padding: 10px; border-radius: 16px; background: #070A08; box-shadow: 0 0 0 1px rgba(205, 230, 199, .12), 0 30px 60px -25px rgba(0, 0, 0, .9); }
+.monitor .stand { width: 22%; height: 34px; margin: 0 auto; background: linear-gradient(#1A231E, #121915); clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%); }
+.monitor .foot { width: 42%; height: 8px; margin: 0 auto; border-radius: 6px; background: #1A231E; }
+.laptop .bezel { border-radius: 14px 14px 4px 4px; }
+.laptop .base { width: 112%; margin-left: -6%; height: 14px; border-radius: 2px 2px 14px 14px; background: linear-gradient(#26302A, #151C18); box-shadow: 0 18px 30px -12px rgba(0, 0, 0, .8); }
+.screen { position: relative; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; background: #050706; }
+.wall { position: absolute; inset: 0; transition: opacity .6s ease, filter .3s ease; background:
+  radial-gradient(120% 90% at 15% 10%, #A8C3A0 0%, transparent 55%),
+  radial-gradient(90% 80% at 90% 90%, #D9C9A8 0%, transparent 55%),
+  linear-gradient(135deg, #4F7360, #2F4A3E); }
+.wall.b { background:
+  radial-gradient(110% 90% at 80% 0%, #CDE6C7 0%, transparent 50%),
+  radial-gradient(90% 80% at 10% 100%, #6F8F7A 0%, transparent 60%),
+  linear-gradient(160deg, #3C5A4C, #1F3329); }
+.win { position: absolute; border-radius: 6px; background: rgba(244, 240, 230, .92); box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .5); overflow: hidden; transition: all .7s cubic-bezier(.2, .8, .2, 1); }
+.win::before { content: ""; display: block; height: 12%; min-height: 8px; background: rgba(47, 74, 62, .12); }
+.win i { display: block; height: 6%; min-height: 3px; margin: 7% 9% 0; border-radius: 3px; background: rgba(47, 74, 62, .25); }
+.win i:nth-child(2) { width: 60%; }
+.win i:nth-child(3) { width: 75%; }
+.dim { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .15s linear; }
+.nosignal { position: absolute; inset: 0; display: grid; place-items: center; color: #3E4A43; font: 600 12px var(--mono); letter-spacing: .08em; opacity: 0; transition: opacity .6s; }
+.screen.off .wall, .screen.off .win, .screen.off .dim { opacity: 0 !important; }
+.screen.off .nosignal { opacity: 1; }
+.screen-label { margin-top: 10px; font-size: 12px; color: var(--muted); text-align: center; }
+
+/* sections */
+section { position: relative; padding: 110px 0; }
+.head { text-align: center; max-width: 720px; margin: 0 auto 56px; }
+.kicker { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--sage-l); }
+h2 { font-size: clamp(34px, 5vw, 56px); line-height: 1.05; letter-spacing: -.035em; margin: 14px 0 16px; font-weight: 800; }
+.head p { margin: 0; color: var(--soft); font-size: 18px; }
+
+/* showcase */
+.show { position: relative; border-radius: 28px; border: 1px solid var(--line); background: radial-gradient(80% 120% at 50% 120%, rgba(111, 143, 122, .28), transparent 60%), linear-gradient(180deg, #141D18, #0F1612); padding: 28px; overflow: hidden; }
+.show-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tabs { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(7, 10, 8, .5); border: 1px solid var(--line); }
+.tabs button { border: 0; background: none; color: var(--soft); font: 700 12px var(--sans); letter-spacing: .1em; text-transform: uppercase; padding: 8px 14px; border-radius: 999px; cursor: pointer; }
+.tabs button.on { background: var(--cream); color: var(--forest); }
+.show-body { display: grid; grid-template-columns: 1fr 1.15fr .7fr; gap: 28px; align-items: center; min-height: 380px; margin-top: 20px; }
+.show-copy h3 { font-size: clamp(30px, 3.6vw, 46px); line-height: 1.05; letter-spacing: -.03em; margin: 0 0 14px; }
+.show-copy p { color: var(--soft); margin: 0 0 22px; }
+.arrows { display: flex; gap: 8px; margin-bottom: 18px; }
+.arrows button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line-2); background: transparent; color: var(--soft); cursor: pointer; display: grid; place-items: center; }
+.arrows button:hover { color: var(--text); border-color: var(--sage-l); }
+.show-art { position: relative; display: grid; place-items: center; min-height: 300px; }
+.show-art .art { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transform: scale(.96); transition: opacity .5s, transform .5s; }
+.show-art .art.on { opacity: 1; transform: none; }
+.show-side { text-align: right; }
+.show-side .big { font-size: 46px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.show-side small { display: block; color: var(--muted); font-size: 12px; margin-top: 6px; }
+.metric { margin-top: 26px; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(7, 10, 8, .35); text-align: left; }
+.metric b { display: block; font-size: 13px; }
+.metric span { font-size: 12px; color: var(--muted); }
+
+/* features */
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.card { position: relative; border-radius: 22px; border: 1px solid var(--line); background: linear-gradient(180deg, var(--card-2), var(--card)); padding: 26px; transition: transform .25s ease, border-color .25s; overflow: hidden; }
+.card:hover { transform: translateY(-4px); border-color: var(--line-2); }
+.card::after { content: ""; position: absolute; inset: auto -30% -60% auto; width: 70%; aspect-ratio: 1; border-radius: 50%; background: var(--tone, #6F8F7A); filter: blur(70px); opacity: 0; transition: opacity .3s; }
+.card:hover::after { opacity: .18; }
+.tile { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; color: #0E1611; background: var(--tone, #A8C3A0); margin-bottom: 18px; }
+.tile svg { width: 22px; height: 22px; }
+.card h3 { margin: 0 0 8px; font-size: 19px; letter-spacing: -.01em; }
+.card p { margin: 0; color: var(--soft); font-size: 15px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.chips span { font-size: 12px; font-weight: 600; color: var(--soft); padding: 4px 10px; border-radius: 999px; background: rgba(168, 195, 160, .08); border: 1px solid var(--line); }
+
+/* playground */
+.play { display: grid; grid-template-columns: 1.5fr 1fr; gap: 22px; align-items: start; }
+.play-stage { position: relative; border-radius: 26px; border: 1px solid var(--line); background: radial-gradient(70% 90% at 50% 110%, rgba(111, 143, 122, .3), transparent 60%), #0E1511; padding: 76px 28px 34px; }
+.play-stage .menubar { top: 18px; left: 18px; right: 18px; }
+.play-stage .mb-l span:nth-child(n+4) { display: none; }
+.play-desk { display: flex; align-items: flex-end; justify-content: center; gap: 22px; }
+.play-desk .laptop { width: 40%; }
+.play-desk .ext { width: 56%; }
+.panel { border-radius: 22px; border: 1px solid var(--line-2); background: rgba(24, 34, 29, .85); backdrop-filter: blur(10px); padding: 16px; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .8); }
+.p-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.p-head .logo { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #8DAE8E, #4F7360); }
+.p-head b { display: block; font-size: 15px; }
+.p-head small { color: var(--muted); font-size: 12px; }
+.d-card { border-radius: 14px; border: 1px solid var(--line); background: rgba(244, 240, 230, .035); padding: 12px; margin-bottom: 10px; transition: opacity .3s; }
+.d-row { display: flex; align-items: center; gap: 10px; }
+.d-row .ic { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: rgba(168, 195, 160, .12); color: var(--soft); }
+.d-row .ic.main { background: linear-gradient(135deg, #8DAE8E, #4F7360); color: #fff; }
+.d-row .nm { flex: 1; min-width: 0; }
+.d-row .nm b { display: block; font-size: 14px; }
+.d-row .nm span { font-size: 11px; color: var(--muted); }
+.pkey { width: 30px; height: 30px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #8DAE8E, #4F7360); box-shadow: 0 4px 12px -3px rgba(111, 143, 122, .7); transition: transform .15s; }
+.pkey:hover { transform: scale(1.08); }
+.pkey.shake { animation: shake .4s; }
+@keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.lbl { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 6px; font-size: 12px; font-weight: 700; }
+.lbl em { font-style: normal; color: var(--sage-l); font-family: var(--mono); font-size: 12px; }
+.offset { font: 600 11px var(--mono); color: var(--soft); padding: 2px 7px; border-radius: 999px; background: rgba(168, 195, 160, .12); border: 0; cursor: pointer; margin-left: 6px; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; border-radius: 999px; background: linear-gradient(90deg, #8DAE8E, #4F7360) 0 / var(--p, 50%) 100% no-repeat, rgba(244, 240, 230, .1); cursor: pointer; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
+input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #fff; }
+input[type=range].thin { height: 6px; }
+.scale-ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 4px; }
+.offlist { margin: 4px 0 10px; }
+.offrow { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--line-2); font-size: 13px; color: var(--soft); margin-top: 6px; animation: pop .3s; }
+.offrow button { margin-left: auto; }
+@keyframes pop { from { opacity: 0; transform: translateY(-4px); } }
+.switch { position: relative; width: 34px; height: 20px; flex: none; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch span { position: absolute; inset: 0; border-radius: 999px; background: rgba(244, 240, 230, .14); transition: background .2s; cursor: pointer; }
+.switch span::after { content: ""; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.switch input:checked + span { background: var(--sage); }
+.switch input:checked + span::after { transform: translateX(14px); }
+.setting { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; padding: 8px 2px; }
+.allon { width: 100%; margin-top: 6px; justify-content: space-between; }
+.allon kbd { font: 600 12px var(--mono); opacity: .75; }
+.toast { position: absolute; left: 50%; bottom: 16px; transform: translate(-50%, 20px); padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; color: #2B1C0E; background: var(--sand); opacity: 0; pointer-events: none; transition: all .3s; white-space: nowrap; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.hint { text-align: center; color: var(--muted); font-size: 13px; margin-top: 18px; }
+kbd.k { font: 600 12px var(--mono); padding: 3px 7px; border-radius: 6px; border: 1px solid var(--line-2); background: rgba(24, 34, 29, .8); color: var(--text); }
+
+/* install */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.step .n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; color: #0E1611; background: linear-gradient(135deg, #CDE6C7, #8DAE8E); margin-bottom: 16px; }
+.code { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding: 10px 10px 10px 14px; border-radius: 12px; background: #070A08; border: 1px solid var(--line); font: 500 12.5px/1.5 var(--mono); color: var(--mint); }
+.code code { flex: 1; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+.copy { flex: none; font: 700 12px var(--sans); padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--card-2); color: var(--text); cursor: pointer; }
+.copy.done { color: #0E1611; background: var(--sage-l); }
+.tip { margin-top: 18px; border-radius: 18px; border: 1px solid rgba(217, 160, 108, .35); background: rgba(217, 160, 108, .07); padding: 18px 20px; }
+.tip b { color: var(--clay); }
+.tip p { margin: 4px 0 0; color: var(--soft); font-size: 14px; }
+
+/* faq */
+.faq { max-width: 780px; margin: 0 auto; display: grid; gap: 10px; }
+details { border-radius: 16px; border: 1px solid var(--line); background: var(--card); transition: border-color .2s; }
+details[open] { border-color: var(--line-2); }
+summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 20px; font-weight: 700; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font-size: 22px; font-weight: 500; color: var(--soft); transition: transform .25s; }
+details[open] summary::after { transform: rotate(45deg); }
+details p { margin: 0; padding: 0 20px 18px; color: var(--soft); }
+
+/* final cta */
+.final { position: relative; overflow: hidden; text-align: center; border-radius: 32px; border: 1px solid var(--line); padding: 90px 24px; background: radial-gradient(60% 90% at 50% 120%, rgba(141, 174, 142, .45), transparent 60%), linear-gradient(180deg, #131B17, #0E1511); }
+.final img { width: 84px; height: 84px; margin: 0 auto 22px; animation: float 6s ease-in-out infinite; }
+.final p { color: var(--soft); margin: 0 0 30px; }
+
+footer { padding: 40px 0 50px; color: var(--muted); font-size: 14px; }
+footer .wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+footer nav { display: flex; gap: 20px; flex-wrap: wrap; }
+footer nav a { text-decoration: none; }
+footer nav a:hover { color: var(--text); }
+
+/* reveal */
+.js .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s cubic-bezier(.2, .8, .2, 1); }
+.js .reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .js .reveal { opacity: 1; transform: none; }
+}
+
+@media (max-width: 980px) {
+  .pills { display: none; }
+  .show-body { grid-template-columns: 1fr; text-align: left; }
+  .show-side { text-align: left; display: none; }
+  .grid, .steps { grid-template-columns: 1fr 1fr; }
+  .play { grid-template-columns: 1fr; }
+  .popover { width: 220px; }
+  .mb-l span:nth-child(n+4) { display: none; }
+  .desk { padding-right: 240px; gap: 16px; }
+}
+@media (max-width: 640px) {
+  .wrap { padding: 0 16px; }
+  .hero { padding-top: 44px; }
+  .hero p.lead { font-size: 17px; }
+  .grid, .steps { grid-template-columns: 1fr; }
+  section { padding: 80px 0; }
+  .stage { margin-top: 48px; }
+  .popover { position: relative; right: auto; top: auto; width: min(320px, 100%); margin: 24px auto 0; }
+  .stage { padding-bottom: 20px; }
+  .desk { flex-direction: column; align-items: center; padding-right: 0; }
+  .desk .laptop { display: none; }
+  .desk .ext { width: 100% !important; }
+  .menubar { display: none; }
+  .show { padding: 18px; }
+  .tabs button { padding: 7px 10px; font-size: 11px; }
+  .play-stage { padding: 54px 14px 24px; }
+  .play-stage .menubar { display: flex; left: 12px; right: 12px; top: 12px; }
+  .mb-l span { display: none; }
+  .play-desk { gap: 12px; }
+  .final { padding: 64px 18px; }
+  .toast { white-space: normal; width: 88%; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="bolt" viewBox="0 0 24 24"><path fill="currentColor" d="M13.5 2 4 13.5h7L9.5 22 20 9.5h-7z"/></symbol>
+  <symbol id="bolt-off" viewBox="0 0 24 24"><path fill="currentColor" d="M13.5 2 9.6 6.7l8.5 8.5L20 9.5h-7zM4 13.5h7L9.5 22l4.3-5.2-7.6-7.6z"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="wifi" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2.5 9a14 14 0 0 1 19 0M5.8 12.6a9 9 0 0 1 12.4 0M9.2 16.1a4 4 0 0 1 5.6 0"/></g><circle cx="12" cy="19.5" r="1.4" fill="currentColor"/></symbol>
+  <symbol id="battery" viewBox="0 0 32 16"><rect x="1" y="2" width="26" height="12" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3.5" y="4.5" width="17" height="7" rx="1.6" fill="currentColor"/><path d="M29.5 6v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="power" viewBox="0 0 24 24"><path d="M12 3v8M6.3 6.6a8 8 0 1 0 11.4 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></symbol>
+  <symbol id="display" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></g></symbol>
+  <symbol id="laptop" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></g></symbol>
+  <symbol id="link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></g></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18" opacity=".6"/></g></symbol>
+  <symbol id="wand" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20 15 9M14 4v3M19 9h-3M18 5l-2 2"/></g></symbol>
+  <symbol id="key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></g></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></g></symbol>
+  <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="chev-l" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="chev-r" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="favicon.png" alt="">ScreenPower</a>
+    <nav class="pills" aria-label="Sections">
+      <a href="#tour">Tour</a>
+      <a href="#features">Features</a>
+      <a href="#try">Try it</a>
+      <a href="#install">Install</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-light btn-sm" href="#install"><svg class="i"><use href="#down"/></svg>Get it</a>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="glow" style="width:520px;height:520px;left:-160px;top:-120px;background:#4F7360"></div>
+  <div class="glow" style="width:460px;height:460px;right:-140px;top:60px;background:#6F5F3E;animation-delay:-6s"></div>
+  <div class="wrap">
+    <span class="badge reveal"><b>New</b> Free and open source for macOS</span>
+    <h1 class="reveal">Every display,<br><span class="grad dot-end">under your thumb</span></h1>
+    <p class="lead reveal">ScreenPower turns any monitor fully off, sets real hardware brightness on every screen, and makes 1440p and 4K look Retina-sharp. All from one click in the menu bar.</p>
+    <div class="cta reveal">
+      <a class="btn btn-primary" href="#install"><svg class="i"><use href="#down"/></svg>Get ScreenPower</a>
+      <a class="btn btn-ghost" href="https://github.com/jaycenguyendev/ScreenPower"><svg class="i"><use href="#gh"/></svg>View on GitHub</a>
+    </div>
+    <div class="status reveal"><span class="live"></span>Runs fully offline · no telemetry</div>
+    <div class="fine reveal">macOS 14 Sonoma or later · Apple silicon · MIT licensed</div>
+
+    <div class="stage reveal">
+      <div class="horizon"></div>
+      <div class="desk">
+        <div class="menubar"><span class="mb-l"><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><span>Help</span></span><span class="mb-r"><svg aria-hidden="true"><use href="#wifi"/></svg><svg aria-hidden="true" style="width:22px"><use href="#battery"/></svg><span class="bolt" title="ScreenPower"><svg><use href="#bolt"/></svg></span><span>Wed 9:41</span></span></div>
+        <div class="monitor laptop" style="width:40%">
+          <div class="bezel"><div class="screen"><div class="wall"></div>
+            <div class="win" style="left:10%;top:16%;width:46%;height:52%"><i></i><i></i><i></i></div>
+            <div class="win" style="left:46%;top:36%;width:42%;height:46%"><i></i><i></i><i></i></div>
+          </div></div>
+          <div class="base"></div>
+        </div>
+        <div class="monitor ext" style="width:57%">
+          <div class="bezel"><div class="screen"><div class="wall b"></div>
+            <div class="win" style="left:7%;top:12%;width:52%;height:62%"><i></i><i></i><i></i></div>
+            <div class="win" style="left:52%;top:26%;width:40%;height:56%"><i></i><i></i><i></i></div>
+          </div></div>
+          <div class="stand"></div><div class="foot"></div>
+        </div>
+        <div class="popover">
+          <picture><img src="screenshot-dark.png" alt="The ScreenPower menu with brightness sliders, power keys and settings for two displays" width="420" height="620"></picture>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tour">
+  <div class="wrap">
+    <div class="show reveal">
+      <div class="show-top">
+        <a class="brand" href="#tour" style="font-size:15px"><img src="favicon.png" alt="" style="width:26px;height:26px">ScreenPower</a>
+        <div class="tabs" role="tablist">
+          <button class="on" data-tab="0" role="tab">BlackOut</button>
+          <button data-tab="1" role="tab">Brightness</button>
+          <button data-tab="2" role="tab">HiDPI</button>
+        </div>
+        <a class="btn btn-ghost btn-sm" href="https://github.com/jaycenguyendev/ScreenPower" aria-label="GitHub" style="padding:8px"><svg class="i"><use href="#gh"/></svg></a>
+      </div>
+      <div class="show-body">
+        <div class="show-copy">
+          <div class="arrows"><button data-step="-1" aria-label="Previous"><svg class="i"><use href="#chev-l"/></svg></button><button data-step="1" aria-label="Next"><svg class="i"><use href="#chev-r"/></svg></button></div>
+          <h3 id="show-title">Off means<br>really off.</h3>
+          <p id="show-text">BlackOut disconnects a display: it leaves the layout, windows move to your other screens, and the monitor gets no signal at all.</p>
+          <a class="btn btn-light btn-sm" href="#try">Try it live <svg class="i"><use href="#chev-r"/></svg></a>
+        </div>
+        <div class="show-art">
+          <div class="art on" data-art="0">
+            <svg viewBox="0 0 320 220" width="100%" style="max-width:340px">
+              <defs><radialGradient id="g1" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#A8C3A0" stop-opacity=".5"/><stop offset="1" stop-color="#A8C3A0" stop-opacity="0"/></radialGradient></defs>
+              <ellipse cx="160" cy="200" rx="140" ry="14" fill="url(#g1)"/>
+              <rect x="40" y="30" width="240" height="150" rx="14" fill="#070A08" stroke="rgba(205,230,199,.25)"/>
+              <rect x="52" y="42" width="216" height="126" rx="6" fill="#050706"/>
+              <text x="160" y="110" fill="#3E4A43" font-family="JetBrains Mono, monospace" font-size="12" text-anchor="middle" letter-spacing="2">NO SIGNAL</text>
+              <circle cx="160" cy="16" r="13" fill="#4F7360"/><path d="M160 9v7M154.5 12.2a7.5 7.5 0 1 0 11 0" fill="none" stroke="#F4F0E6" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="art" data-art="1">
+            <svg viewBox="0 0 320 220" width="100%" style="max-width:340px">
+              <circle cx="160" cy="100" r="78" fill="url(#g1)"/>
+              <circle cx="160" cy="100" r="34" fill="#CDE6C7"/>
+              <g stroke="#A8C3A0" stroke-width="6" stroke-linecap="round"><path d="M160 30v14M160 156v14M90 100h14M216 100h14M110 50l10 10M200 140l10 10M110 150l10-10M200 60l10-10"/></g>
+              <rect x="60" y="190" width="200" height="14" rx="7" fill="rgba(244,240,230,.1)"/><rect x="60" y="190" width="140" height="14" rx="7" fill="#8DAE8E"/><circle cx="196" cy="197" r="9" fill="#fff"/>
+            </svg>
+          </div>
+          <div class="art" data-art="2">
+            <svg viewBox="0 0 320 220" width="100%" style="max-width:340px">
+              <rect x="30" y="30" width="120" height="120" rx="10" fill="#18221D" stroke="rgba(205,230,199,.2)"/>
+              <g fill="#6F8F7A"><rect x="42" y="42" width="44" height="44"/><rect x="94" y="42" width="44" height="44" opacity=".6"/><rect x="42" y="94" width="44" height="44" opacity=".6"/><rect x="94" y="94" width="44" height="44"/></g>
+              <rect x="170" y="30" width="120" height="120" rx="10" fill="#18221D" stroke="rgba(205,230,199,.35)"/>
+              <g fill="#A8C3A0"><rect x="180" y="40" width="22" height="22"/><rect x="206" y="40" width="22" height="22" opacity=".6"/><rect x="232" y="40" width="22" height="22"/><rect x="258" y="40" width="22" height="22" opacity=".6"/><rect x="180" y="66" width="22" height="22" opacity=".6"/><rect x="206" y="66" width="22" height="22"/><rect x="232" y="66" width="22" height="22" opacity=".6"/><rect x="258" y="66" width="22" height="22"/><rect x="180" y="92" width="22" height="22"/><rect x="206" y="92" width="22" height="22" opacity=".6"/><rect x="232" y="92" width="22" height="22"/><rect x="258" y="92" width="22" height="22" opacity=".6"/><rect x="180" y="118" width="22" height="22" opacity=".6"/><rect x="206" y="118" width="22" height="22"/><rect x="232" y="118" width="22" height="22" opacity=".6"/><rect x="258" y="118" width="22" height="22"/></g>
+              <text x="90" y="178" fill="#6F7D74" font-family="Manrope, sans-serif" font-size="13" font-weight="700" text-anchor="middle">1x</text>
+              <text x="230" y="178" fill="#CDE6C7" font-family="Manrope, sans-serif" font-size="13" font-weight="700" text-anchor="middle">HiDPI 2x</text>
+            </svg>
+          </div>
+        </div>
+        <div class="show-side">
+          <div class="big grad">Free</div>
+          <small>No trial · no account · MIT</small>
+          <div class="metric"><b id="metric-title">Safe by default</b><span id="metric-text">Never turns off your last visible display</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="kicker">Features</span>
+      <h2>Three display apps,<br><span class="grad dot-end">in one quiet bolt</span></h2>
+      <p>Built natively for macOS with SwiftUI. Every connected display gets its own card in the menu.</p>
+    </div>
+    <div class="grid">
+      <article class="card reveal" style="--tone:#A8C3A0">
+        <div class="tile"><svg><use href="#power"/></svg></div>
+        <h3>BlackOut</h3>
+        <p>Turn a display fully off. Windows move to your other screens and the GPU stops drawing it.</p>
+        <div class="chips"><span>Last-display guard</span><span>Keep off after restart</span><span>Auto rescue</span></div>
+      </article>
+      <article class="card reveal" style="--tone:#D9C9A8">
+        <div class="tile"><svg><use href="#sun"/></svg></div>
+        <h3>Hardware brightness</h3>
+        <p>Native brightness on MacBook and Apple displays, DDC/CI backlight on external monitors.</p>
+        <div class="chips"><span>DisplayServices</span><span>DDC/CI</span><span>Software fallback</span></div>
+      </article>
+      <article class="card reveal" style="--tone:#CDE6C7">
+        <div class="tile"><svg><use href="#link"/></svg></div>
+        <h3>Brightness sync</h3>
+        <p>Your keyboard brightness keys move every screen together, and each monitor keeps its own offset.</p>
+        <div class="chips"><span>Brightness keys</span><span>Per-monitor offset</span><span>One-click reset</span></div>
+      </article>
+      <article class="card reveal" style="--tone:#8DAE8E">
+        <div class="tile"><svg><use href="#grid"/></svg></div>
+        <h3>Sharp HiDPI</h3>
+        <p>Retina-style rendering on 1440p and 4K, with a slider from larger text to more space.</p>
+        <div class="chips"><span>Recommended ~110 PPI</span><span>Hidden modes</span></div>
+      </article>
+      <article class="card reveal" style="--tone:#D9A06C">
+        <div class="tile"><svg><use href="#wand"/></svg></div>
+        <h3>Flexible HiDPI</h3>
+        <p>Adds a size every 16 points, from native down to half. 81 sizes on 1440p, 121 on 4K.</p>
+        <div class="chips"><span>One password prompt</span><span>Easy to remove</span></div>
+      </article>
+      <article class="card reveal" style="--tone:#B8CDB2">
+        <div class="tile"><svg><use href="#shield"/></svg></div>
+        <h3>Quiet and private</h3>
+        <p>Lives in the menu bar, launches at login if you like, and has no networking code at all.</p>
+        <div class="chips"><span>Menu bar only</span><span>Global hotkeys</span><span>Offline</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="try">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="kicker">Try it here</span>
+      <h2>Feel the <span class="grad dot-end">power</span></h2>
+      <p>This is a live mock of the ScreenPower menu. Power a screen off, drag the brightness, turn on sync.</p>
+    </div>
+    <div class="play reveal">
+      <div class="play-stage">
+        <div class="menubar"><span class="mb-l"><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span></span><span class="mb-r"><svg aria-hidden="true"><use href="#wifi"/></svg><svg aria-hidden="true" style="width:22px"><use href="#battery"/></svg><span class="bolt" id="mb-bolt" title="ScreenPower"><svg><use href="#bolt"/></svg></span><span>Wed 9:41</span></span></div>
+        <div class="play-desk">
+          <div class="monitor laptop">
+            <div class="bezel"><div class="screen" id="scr-0"><div class="wall"></div>
+              <div class="win" data-home="0" style="left:10%;top:14%;width:50%;height:56%"><i></i><i></i><i></i></div>
+              <div class="win guest" data-from="1" style="left:44%;top:34%;width:46%;height:52%;opacity:0;transform:scale(.8)"><i></i><i></i><i></i></div>
+              <div class="dim"></div><div class="nosignal">NO SIGNAL</div>
+            </div></div>
+            <div class="base"></div>
+            <div class="screen-label">Built-in display</div>
+          </div>
+          <div class="monitor ext">
+            <div class="bezel"><div class="screen" id="scr-1"><div class="wall b"></div>
+              <div class="win" data-home="1" id="ext-win" style="left:8%;top:12%;width:54%;height:64%"><i></i><i></i><i></i></div>
+              <div class="win guest" data-from="0" style="left:50%;top:30%;width:42%;height:54%;opacity:0;transform:scale(.8)"><i></i><i></i><i></i></div>
+              <div class="dim"></div><div class="nosignal">NO SIGNAL</div>
+            </div></div>
+            <div class="stand"></div><div class="foot"></div>
+            <div class="screen-label">Studio 27"</div>
+          </div>
+        </div>
+        <div class="toast" id="toast">ScreenPower won't turn off the last visible display</div>
+      </div>
+
+      <div class="panel" aria-label="ScreenPower menu demo">
+        <div class="p-head"><span class="logo"><svg class="i" style="width:16px;height:16px"><use href="#bolt"/></svg></span><div><b>ScreenPower</b><small id="p-status">2 displays on</small></div></div>
+
+        <div class="d-card" id="card-0">
+          <div class="d-row"><span class="ic main"><svg class="i"><use href="#laptop"/></svg></span><div class="nm"><b>Built-in display</b><span>3024×1964 · 254 PPI</span></div><button class="pkey" data-power="0" aria-label="Power off built-in display"><svg class="i" style="width:15px;height:15px"><use href="#power"/></svg></button></div>
+          <div class="lbl"><span>Brightness</span><em id="pct-0">80%</em></div>
+          <input type="range" min="0" max="100" value="80" id="br-0" aria-label="Built-in brightness">
+        </div>
+
+        <div class="d-card" id="card-1">
+          <div class="d-row"><span class="ic"><svg class="i"><use href="#display"/></svg></span><div class="nm"><b>Studio 27"</b><span>2560×1440 · 109 PPI</span></div><button class="pkey" data-power="1" aria-label="Power off Studio 27 inch"><svg class="i" style="width:15px;height:15px"><use href="#power"/></svg></button></div>
+          <div class="lbl"><span>Brightness <button class="offset" id="offset" hidden title="Reset offset"></button></span><em id="pct-1">60%</em></div>
+          <input type="range" min="0" max="100" value="60" id="br-1" aria-label="Studio 27 inch brightness">
+          <div class="lbl"><span>UI size</span><em id="scale-lbl">1920×1080</em></div>
+          <input type="range" class="thin" min="0" max="4" step="1" value="2" id="scale" aria-label="UI size">
+          <div class="scale-ends"><span>Larger text</span><span>More space</span></div>
+        </div>
+
+        <div class="offlist" id="offlist"></div>
+
+        <div class="setting"><span>Sync brightness across displays</span><label class="switch"><input type="checkbox" id="sync"><span></span></label></div>
+        <button class="btn btn-primary btn-sm allon" id="allon"><span style="display:flex;align-items:center;gap:8px"><svg class="i"><use href="#power"/></svg>Power on all displays</span><kbd>⌃⌥⌘0</kbd></button>
+      </div>
+    </div>
+    <p class="hint reveal">Real shortcuts in the app: <kbd class="k">⌃⌥⌘0</kbd> powers every display on, <kbd class="k">⌃⌥⌘B</kbd> powers off the one under your pointer.</p>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="kicker">Install</span>
+      <h2>Up and running<br><span class="grad dot-end">in three steps</span></h2>
+      <p>ScreenPower is built from source, so it's yours from the first line to the last.</p>
+    </div>
+    <div class="steps">
+      <article class="card step reveal">
+        <div class="n">1</div>
+        <h3>Get the tools</h3>
+        <p>Install Xcode from the App Store, then XcodeGen with Homebrew.</p>
+        <div class="code"><code>brew install xcodegen</code><button class="copy">Copy</button></div>
+      </article>
+      <article class="card step reveal">
+        <div class="n">2</div>
+        <h3>Clone and install</h3>
+        <p>A Release build lands in Applications and opens on its own.</p>
+        <div class="code"><code>git clone https://github.com/jaycenguyendev/ScreenPower.git &amp;&amp; cd ScreenPower &amp;&amp; make install</code><button class="copy">Copy</button></div>
+      </article>
+      <article class="card step reveal">
+        <div class="n">3</div>
+        <h3>Click the bolt</h3>
+        <p>ScreenPower lives in the menu bar, with no Dock icon and no window. Turn on Launch at login in Settings.</p>
+        <div class="code"><code>open /Applications/ScreenPower.app</code><button class="copy">Copy</button></div>
+      </article>
+    </div>
+    <div class="tip reveal">
+      <b>Build says xcodebuild requires Xcode?</b>
+      <p>Your developer directory points at the Command Line Tools. Run the install with Xcode's path instead:</p>
+      <div class="code"><code>DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer make install</code><button class="copy">Copy</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="kicker">FAQ</span>
+      <h2>Questions, <span class="grad dot-end">answered</span></h2>
+    </div>
+    <div class="faq reveal">
+      <details open><summary>Is ScreenPower really free?</summary><p>Yes. No trial, no account, no paid tier. The full source is on GitHub under the MIT license.</p></details>
+      <details><summary>Will brightness work on my external monitor?</summary><p>Most monitors accept hardware brightness over DDC/CI. If yours doesn't answer, ScreenPower dims it with software gamma instead and marks the slider as Software.</p></details>
+      <details><summary>A display stayed dark. How do I get it back?</summary><p>Press ⌃⌥⌘0 or click Power On in the menu. If ScreenPower isn't running, open it, replug the display's cable, or restart the Mac.</p></details>
+      <details><summary>Why does it ask for my password?</summary><p>Only Flexible HiDPI needs it, because it writes a display override file into /Library/Displays. BlackOut, brightness and the UI size slider never ask.</p></details>
+      <details><summary>Which Macs are supported?</summary><p>Apple silicon Macs (M1 or later) on macOS 14 Sonoma or later. Turning displays off relies on APIs that don't work on Intel Macs.</p></details>
+      <details><summary>Does it collect any data?</summary><p>No. There is no networking code in the app, so nothing ever leaves your Mac.</p></details>
+      <details><summary>How do I uninstall it?</summary><p>Disable Flexible HiDPI on any display that has it, choose Power All On and Quit, then delete ScreenPower from Applications.</p></details>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:40px">
+  <div class="wrap">
+    <div class="final reveal">
+      <div class="glow" style="width:420px;height:420px;left:50%;bottom:-260px;margin-left:-210px;background:#6F8F7A;opacity:.5"></div>
+      <img src="icon.png" alt="ScreenPower app icon">
+      <h2>Give every screen<br><span class="grad dot-end">a little power</span></h2>
+      <p>Free for macOS 14 and later, on Apple silicon.</p>
+      <div class="cta">
+        <a class="btn btn-light" href="#install"><svg class="i"><use href="#down"/></svg>Get ScreenPower</a>
+        <a class="btn btn-ghost" href="https://github.com/jaycenguyendev/ScreenPower"><svg class="i"><use href="#star"/></svg>Star on GitHub</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="favicon.png" alt="">ScreenPower</a>
+    <nav>
+      <a href="https://github.com/jaycenguyendev/ScreenPower">GitHub</a>
+      <a href="https://github.com/jaycenguyendev/ScreenPower/blob/main/LICENSE">MIT License</a>
+      <a href="https://github.com/jaycenguyendev/ScreenPower/issues">Report an issue</a>
+    </nav>
+    <span>Not affiliated with Apple.</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const nav = document.getElementById('nav');
+  const onScroll = () => nav.classList.toggle('scrolled', scrollY > 10);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  const reveal = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); reveal.unobserve(e.target); } });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach((el, i) => {
+    el.style.transitionDelay = (i % 3) * 80 + 'ms';
+    reveal.observe(el);
+  });
+
+  const links = [...document.querySelectorAll('.pills a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  links.forEach(a => { const s = document.querySelector(a.getAttribute('href')); if (s) spy.observe(s); });
+
+  const slides = [
+    { t: 'Off means<br>really off.', p: 'BlackOut disconnects a display: it leaves the layout, windows move to your other screens, and the monitor gets no signal at all.', mt: 'Safe by default', mx: 'Never turns off your last visible display' },
+    { t: 'Brightness,<br>for real.', p: 'Drag one slider and the monitor’s own backlight changes over DDC/CI. Sync it to your MacBook keys and every screen follows.', mt: 'Remembers offsets', mx: 'Each monitor keeps its +/- calibration' },
+    { t: 'Sharp on<br>every panel.', p: 'Pick how big text looks and ScreenPower picks a HiDPI mode, including ones macOS hides. Flexible HiDPI adds a size every 16 points.', mt: 'Recommended size', mx: 'About 110 points per inch, like macOS aims for' }
+  ];
+  let slide = 0, timer;
+  const tabs = [...document.querySelectorAll('.tabs button')];
+  const arts = [...document.querySelectorAll('.art')];
+  const show = i => {
+    slide = (i + slides.length) % slides.length;
+    const s = slides[slide];
+    document.getElementById('show-title').innerHTML = s.t;
+    document.getElementById('show-text').textContent = s.p;
+    document.getElementById('metric-title').textContent = s.mt;
+    document.getElementById('metric-text').textContent = s.mx;
+    tabs.forEach((b, j) => b.classList.toggle('on', j === slide));
+    arts.forEach((a, j) => a.classList.toggle('on', j === slide));
+  };
+  const auto = () => { clearInterval(timer); timer = setInterval(() => show(slide + 1), 6000); };
+  tabs.forEach(b => b.addEventListener('click', () => { show(+b.dataset.tab); auto(); }));
+  document.querySelectorAll('.arrows button').forEach(b => b.addEventListener('click', () => { show(slide + +b.dataset.step); auto(); }));
+  auto();
+
+  const names = ['Built-in display', 'Studio 27"'];
+  const state = { on: [true, true], br: [80, 60], sync: false, offset: 0 };
+  const sizes = ['1280×720', '1600×900', '1920×1080', '2304×1296', '2560×1440'];
+  const $ = id => document.getElementById(id);
+  let toastTimer;
+
+  const setFill = el => el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min)) * 100 + '%');
+  const toast = () => { const t = $('toast'); t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200); };
+
+  const render = () => {
+    [0, 1].forEach(i => {
+      const scr = $('scr-' + i);
+      scr.classList.toggle('off', !state.on[i]);
+      scr.querySelector('.dim').style.opacity = ((100 - state.br[i]) / 100 * 0.8).toFixed(2);
+      $('pct-' + i).textContent = Math.round(state.br[i]) + '%';
+      const r = $('br-' + i); r.value = state.br[i]; setFill(r);
+      $('card-' + i).style.display = state.on[i] ? '' : 'none';
+      const guest = document.querySelector('#scr-' + (1 - i) + ' .guest');
+      const moved = !state.on[i];
+      guest.style.opacity = moved ? 1 : 0;
+      guest.style.transform = moved ? 'none' : 'scale(.8)';
+    });
+    const off = [0, 1].filter(i => !state.on[i]);
+    $('offlist').innerHTML = off.map(i => `<div class="offrow"><svg class="i"><use href="#display"/></svg>${names[i]} · off<button class="btn btn-light btn-sm" data-on="${i}" style="padding:6px 12px;font-size:12px">Power On</button></div>`).join('');
+    const onCount = 2 - off.length;
+    $('p-status').textContent = (onCount === 1 ? '1 display on' : onCount + ' displays on') + (off.length ? ` · ${off.length} off` : '');
+    $('mb-bolt').innerHTML = `<svg><use href="#${off.length ? 'bolt-off' : 'bolt'}"/></svg>`;
+    const o = $('offset');
+    o.hidden = !(state.sync && state.offset !== 0);
+    o.textContent = (state.offset > 0 ? '+' : '') + state.offset + '%';
+  };
+
+  document.querySelectorAll('.pkey').forEach(b => b.addEventListener('click', () => {
+    const i = +b.dataset.power;
+    if (!state.on[1 - i]) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); toast(); return; }
+    state.on[i] = false; render();
+  }));
+  $('offlist').addEventListener('click', e => { const b = e.target.closest('[data-on]'); if (b) { state.on[+b.dataset.on] = true; render(); } });
+  $('allon').addEventListener('click', () => { state.on = [true, true]; render(); });
+  addEventListener('keydown', e => { if (e.ctrlKey && e.altKey && e.metaKey && e.code === 'Digit0') { state.on = [true, true]; render(); } });
+
+  const clamp = v => Math.max(0, Math.min(100, v));
+  $('br-0').addEventListener('input', e => {
+    state.br[0] = +e.target.value;
+    if (state.sync) state.br[1] = clamp(state.br[0] + state.offset);
+    render();
+  });
+  $('br-1').addEventListener('input', e => {
+    state.br[1] = +e.target.value;
+    if (state.sync) state.offset = Math.round(state.br[1] - state.br[0]);
+    render();
+  });
+  $('sync').addEventListener('change', e => {
+    state.sync = e.target.checked;
+    if (state.sync) state.offset = Math.round(state.br[1] - state.br[0]);
+    render();
+  });
+  $('offset').addEventListener('click', () => { state.offset = 0; state.br[1] = state.br[0]; render(); });
+
+  const scale = $('scale');
+  const applyScale = () => {
+    setFill(scale);
+    $('scale-lbl').textContent = sizes[scale.value] + (scale.value === '4' ? ' · Recommended' : '');
+    const k = 1.25 - scale.value * 0.12;
+    const w = $('ext-win');
+    w.style.width = (54 * k) + '%';
+    w.style.height = (64 * k) + '%';
+  };
+  scale.addEventListener('input', applyScale);
+  applyScale();
+  render();
+
+  document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
+    const text = b.previousElementSibling.textContent;
+    try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; }
+    catch { b.textContent = 'Select it'; }
+    b.classList.add('done');
+    setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1600);
+  }));
+})();
+</script>
+</body>
+</html>
