@@ -63,7 +63,7 @@ INSTALLING SCREENPOWER
    Silicon Mac and macOS 14 or later.
 
 If a display stays dark: press Control-Option-Command-0, or open ScreenPower and
-click Turn On, or unplug and replug that display's cable.
+click Power On, or unplug and replug that display's cable.
 
 Source code and the latest version: https://github.com/jaycenguyendev/ScreenPower
 MIT License © 2026 ScreenPower
