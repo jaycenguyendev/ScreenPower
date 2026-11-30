@@ -148,6 +148,10 @@ swift scripts/debug-command.swift blink 4           # soft reconnect; strand 4 r
 Tag the commit (`git tag v1.2.3`), run `VERSION=1.2.3 make release`, and upload the DMG, ZIP and
 `.sha256` from `dist/` to a GitHub Release by hand.
 
+The website in `docs/` deploys to https://screenpower.vercel.app automatically on every push to `main`
+(Vercel project `screenpower`, output directory `docs`, configured in `vercel.json`). Pushes to other
+branches get a preview URL. When a release ships, update the DMG links in `docs/index.html`.
+
 ### How it works
 
 | Feature | Mechanism |
