@@ -21,20 +21,26 @@ No network access, no telemetry, no account.
 
 ## Install
 
-There are no published releases yet. Build it from source:
+1. Download **[ScreenPower-1.0.0.dmg](https://github.com/jaycenguyendev/ScreenPower/releases/download/v1.0.0/ScreenPower-1.0.0.dmg)**
+   (or the latest from the [Releases page](https://github.com/jaycenguyendev/ScreenPower/releases/latest)), open it and drag
+   **ScreenPower.app** into **Applications**.
+2. ScreenPower is ad-hoc signed and not notarized, so macOS blocks the first launch. Click **Done**, then
+   **Open Anyway** in **System Settings → Privacy & Security**, or run
+   `xattr -dr com.apple.quarantine /Applications/ScreenPower.app`.
+3. Click the bolt icon in the menu bar. Turn on **Launch at login** in **Settings** if you want it there after every restart.
+
+To check a download, compare `shasum -a 256` with the `.sha256` file on the release.
+
+Website: https://screenpower.vercel.app
+
+### Build from source
 
 ```bash
 brew install xcodegen
 make install    # Release build copied to /Applications/ScreenPower.app
 ```
 
-ScreenPower is ad-hoc signed (no Apple certificate). If macOS blocks a copy you got from elsewhere, open
-**System Settings → Privacy & Security** and click **Open Anyway**, or run
-`xattr -dr com.apple.quarantine /Applications/ScreenPower.app`.
-
-Click the bolt icon in the menu bar. Turn on **Launch at login** in **Settings** if you want it there after every restart.
-
-**Updating:** quit ScreenPower (use **Power All On & Quit** if a display is off), run `make install` again.
+**Updating:** quit ScreenPower (use **Power All On & Quit** if a display is off), then install the new version over the old one.
 
 ## Using it
 
