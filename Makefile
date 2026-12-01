@@ -1,6 +1,6 @@
 PROJECT     := ScreenPower.xcodeproj
 SCHEME      := ScreenPower
-DERIVED     := build/DerivedData
+DERIVED     := build.noindex/DerivedData
 DEBUG_APP   := $(DERIVED)/Build/Products/Debug/ScreenPower Dev.app
 RELEASE_APP := $(DERIVED)/Build/Products/Release/ScreenPower.app
 XCODEBUILD  := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -derivedDataPath $(DERIVED) -destination 'platform=macOS,arch=arm64'
@@ -51,4 +51,4 @@ logs:
 	/usr/bin/log stream --style compact --predicate 'subsystem == "com.screenpower.app"'
 
 clean:
-	rm -rf build dist $(PROJECT)
+	rm -rf build build.noindex dist $(PROJECT)

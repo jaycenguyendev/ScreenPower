@@ -8,6 +8,7 @@
 # build number is the commit count, so it always grows.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# ".noindex" keeps Spotlight and Launchpad from listing every build as another ScreenPower.
 
 LATEST_TAG=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || echo v0.0.0)
 VERSION="${VERSION:-${LATEST_TAG#v}-dev}"
@@ -19,15 +20,15 @@ command -v xcodegen >/dev/null || { echo "XcodeGen is required: brew install xco
 echo "==> Tests"
 xcodegen generate --quiet
 xcodebuild -project "$NAME.xcodeproj" -scheme "$NAME" -configuration Debug \
-  -destination 'platform=macOS' -derivedDataPath build/DerivedData test -quiet
+  -destination 'platform=macOS' -derivedDataPath build.noindex/DerivedData test -quiet
 
 echo "==> Release build $VERSION (build $BUILD, Apple Silicon, ad-hoc signed)"
-rm -rf build/DerivedData/Build/Products/Release dist
+rm -rf build.noindex/DerivedData/Build/Products/Release dist
 xcodebuild -project "$NAME.xcodeproj" -scheme "$NAME" -configuration Release \
-  -destination 'generic/platform=macOS' -derivedDataPath build/DerivedData \
+  -destination 'generic/platform=macOS' -derivedDataPath build.noindex/DerivedData \
   MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD" build -quiet
 
-APP="build/DerivedData/Build/Products/Release/$NAME.app"
+APP="build.noindex/DerivedData/Build/Products/Release/$NAME.app"
 codesign --verify --strict "$APP"
 BUILT=$(plutil -extract CFBundleShortVersionString raw "$APP/Contents/Info.plist")
 [ "$BUILT" = "$VERSION" ] || { echo "App reports version $BUILT, expected $VERSION" >&2; exit 1; }
@@ -43,7 +44,7 @@ ditto -c -k --keepParent "$APP" "dist/$NAME-$VERSION.zip"
 
 echo "==> DMG"
 # dmgbuild writes the Finder window layout (background, icon positions) without scripting Finder.
-DMG_VENV="build/dmg-venv"
+DMG_VENV="build.noindex/dmg-venv"
 [ -x "$DMG_VENV/bin/dmgbuild" ] || { python3 -m venv "$DMG_VENV" && "$DMG_VENV/bin/pip" install -q "dmgbuild==2.0.0"; }
 [ -f scripts/dmg/background.tiff ] || {
   swift scripts/make-dmg-background.swift scripts/dmg
@@ -56,9 +57,10 @@ rm -f "dist/$NAME-$VERSION.dmg"
 
 # The app as users get it: copied out of the DMG, its signature must still pass the strict check.
 CHECK_MOUNT=$(hdiutil attach -nobrowse -readonly "dist/$NAME-$VERSION.dmg" | awk -F'\t' '/\/Volumes\// {print $NF}')
-rm -rf build/dmg-check && mkdir -p build/dmg-check && ditto "$CHECK_MOUNT/$NAME.app" "build/dmg-check/$NAME.app"
+rm -rf build.noindex/dmg-check && mkdir -p build.noindex/dmg-check && ditto "$CHECK_MOUNT/$NAME.app" "build.noindex/dmg-check/$NAME.app"
 hdiutil detach -quiet "$CHECK_MOUNT"
-codesign --verify --strict --deep "build/dmg-check/$NAME.app" || { echo "App copied from the DMG fails codesign --strict" >&2; exit 1; }
+codesign --verify --strict --deep "build.noindex/dmg-check/$NAME.app" || { echo "App copied from the DMG fails codesign --strict" >&2; exit 1; }
+rm -rf build.noindex/dmg-check
 
 # A versionless copy keeps https://github.com/<owner>/ScreenPower/releases/latest/download/ScreenPower.dmg stable.
 cp "dist/$NAME-$VERSION.dmg" "dist/$NAME.dmg"
