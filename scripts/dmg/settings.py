@@ -10,7 +10,6 @@ filesystem = "HFS+"
 
 files = [app]
 symlinks = {"Applications": "/Applications"}
-hide_extensions = [app_name]
 
 icon = defines.get("icon")
 background = "scripts/dmg/background.tiff"

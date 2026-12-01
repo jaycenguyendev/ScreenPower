@@ -54,6 +54,12 @@ rm -f "dist/$NAME-$VERSION.dmg"
   -D app="$APP" -D icon="$APP/Contents/Resources/AppIcon.icns" \
   "$NAME $VERSION" "dist/$NAME-$VERSION.dmg"
 
+# The app as users get it: copied out of the DMG, its signature must still pass the strict check.
+CHECK_MOUNT=$(hdiutil attach -nobrowse -readonly "dist/$NAME-$VERSION.dmg" | awk -F'\t' '/\/Volumes\// {print $NF}')
+rm -rf build/dmg-check && mkdir -p build/dmg-check && ditto "$CHECK_MOUNT/$NAME.app" "build/dmg-check/$NAME.app"
+hdiutil detach -quiet "$CHECK_MOUNT"
+codesign --verify --strict --deep "build/dmg-check/$NAME.app" || { echo "App copied from the DMG fails codesign --strict" >&2; exit 1; }
+
 # A versionless copy keeps https://github.com/<owner>/ScreenPower/releases/latest/download/ScreenPower.dmg stable.
 cp "dist/$NAME-$VERSION.dmg" "dist/$NAME.dmg"
 (cd dist && shasum -a 256 "$NAME-$VERSION.dmg" "$NAME.dmg" "$NAME-$VERSION.zip" > "$NAME-$VERSION.sha256")
