@@ -59,6 +59,11 @@ Each connected display gets a card in the menu:
 - **UI size slider**: every HiDPI size macOS offers for that display, from the largest text (left)
   to the most space (right). It applies when you release the knob. **Recommended** picks about
   110 points per inch, what macOS aims for on external displays (looks like 2560×1440 on 27").
+- **Display details**: what the display reports about itself: name and manufacturer (with the EDID
+  hardware ID, e.g. `GSM5B3F`, to look up the exact model), native resolution and aspect ratio, current mode,
+  size and PPI, maximum refresh rate, color gamut (sRGB, Display P3, Adobe RGB…) and gamma, peak brightness,
+  and manufacture date when given. Panel type (IPS, VA, OLED) isn't part of EDID, so it's only named for
+  Apple's built-in displays.
 - **Flexible HiDPI → Enable…**: adds a size every 16 points, from native down to half
   (81 sizes on a 1440p panel, 121 on 4K). macOS asks for your administrator password; the display blinks
   for about a second while it reloads. **Disable…** removes them again.

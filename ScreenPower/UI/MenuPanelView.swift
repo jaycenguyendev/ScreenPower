@@ -222,8 +222,8 @@ private struct FooterView: View {
             return "Secondary displays follow the primary display's brightness while keeping each monitor's manual offset."
         }
         if leader.isBuiltin {
-            return "Other displays follow \(leader.name) (keyboard brightness keys or slider) while keeping each monitor's manual offset."
+            return "Other displays follow \(leader.displayName) (keyboard brightness keys or slider) while keeping each monitor's manual offset."
         }
-        return "Other displays follow \(leader.name). Adjust any secondary display to calibrate and remember its offset."
+        return "Other displays follow \(leader.displayName). Adjust any secondary display to calibrate and remember its offset."
     }
 }

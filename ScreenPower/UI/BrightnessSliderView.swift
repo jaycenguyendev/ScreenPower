@@ -29,7 +29,7 @@ struct BrightnessSliderView: View {
                     Image(systemName: "link")
                         .font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(.secondary)
-                        .help("Primary brightness source — adjusting \(display.name) also adjusts other displays.")
+                        .help("Primary brightness source — adjusting \(display.displayName) also adjusts other displays.")
                 }
                 if method == .software {
                     Text("Software")
@@ -54,7 +54,7 @@ struct BrightnessSliderView: View {
                             .background(.quaternary, in: Capsule())
                     }
                     .buttonStyle(.plain)
-                    .help("Remembered offset relative to \(service.syncLeader?.name ?? "primary display") (\(offsetLabel)). Click to reset to 0%.")
+                    .help("Remembered offset relative to \(service.syncLeader?.displayName ?? "primary display") (\(offsetLabel)). Click to reset to 0%.")
                 }
                 Text(verbatim: isProbing ? "…" : BrightnessSync.percentLabel(currentLevel))
                     .font(.system(size: 12, weight: .semibold).monospacedDigit())
@@ -152,20 +152,20 @@ struct BrightnessSliderView: View {
     }
 
     private var sliderTooltip: String {
-        let leaderName = service.syncLeader?.name ?? "primary display"
+        let leaderName = service.syncLeader?.displayName ?? "primary display"
         let syncing = service.syncEnabled && service.hasSyncFollowers
         switch method {
         case .native:
             return syncing && isLeader
-                ? "Adjusts \(display.name) and synced displays."
+                ? "Adjusts \(display.displayName) and synced displays."
                 : (syncing ? "Native hardware brightness. Drag to calibrate its offset from \(leaderName)." : "Native hardware brightness (DisplayServices).")
         case .ddc:
             return syncing && isLeader
-                ? "Hardware backlight brightness (DDC/CI). Adjusting \(display.name) also adjusts other displays."
+                ? "Hardware backlight brightness (DDC/CI). Adjusting \(display.displayName) also adjusts other displays."
                 : (syncing ? "Hardware backlight brightness (DDC/CI). Drag to calibrate its offset from \(leaderName)." : "Hardware backlight brightness (DDC/CI).")
         case .software:
             return syncing && isLeader
-                ? "Software gamma dimming. Adjusting \(display.name) also adjusts other displays."
+                ? "Software gamma dimming. Adjusting \(display.displayName) also adjusts other displays."
                 : (syncing ? "Software gamma dimming. Drag to calibrate its offset from \(leaderName)." : "Software gamma dimming (DDC/CI unavailable on this connection).")
         case nil:
             return "Checking brightness support…"

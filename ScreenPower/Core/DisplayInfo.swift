@@ -27,8 +27,14 @@ struct DisplayInfo: Identifiable, Hashable, Sendable {
     let current: RawMode?
     /// HiDPI sizes for the UI-size slider, largest text first.
     let stops: [ModeStop]
+    let specs: DisplaySpecs
 
     var isViewable: Bool { BlackOutPolicy.isViewable(vendor: vendorID) }
+
+    /// The EDID name, except for Apple's built-in panel, which only reports a generic "Color LCD".
+    var displayName: String {
+        isBuiltin ? "Built-in \(DisplaySpecs.builtInPanelName(peakHDRNits: specs.peakHDRNits))" : name
+    }
     var isMirrorTarget: Bool { mirrorsDisplay != 0 }
     var currentStopIndex: Int? { ModeLadder.index(of: current, in: stops) }
     var recommendedStopIndex: Int? { ModeLadder.recommendedIndex(in: stops, physicalWidthMM: physicalWidthMM) }
@@ -129,7 +135,42 @@ enum DisplayEnumerator {
             nativeWidth: nativeWidth,
             nativeHeight: nativeHeight,
             current: current,
-            stops: ModeLadder.stops(from: modes, preferredRefresh: current?.refreshRate)
+            stops: ModeLadder.stops(from: modes, preferredRefresh: current?.refreshRate),
+            specs: specs(from: info, display: display, modes: modes, native: (nativeWidth, nativeHeight))
+        )
+    }
+
+    private static func specs(from info: [String: Any], display: CGDirectDisplayID, modes: [RawMode], native: (Int, Int)) -> DisplaySpecs {
+        func number(_ key: String) -> Double? { (info[key] as? NSNumber)?.doubleValue }
+        func point(_ prefix: String) -> DisplaySpecs.Chromaticity? {
+            guard let x = number("Display\(prefix)PointX"), let y = number("Display\(prefix)PointY"), x > 0, y > 0 else { return nil }
+            return .init(x: x, y: y)
+        }
+        func nits(_ key: String) -> Int? { number(key).flatMap { $0 > 0 ? Int($0.rounded()) : nil } }
+
+        let vendor = CGDisplayVendorNumber(display)
+        let pnp = DisplaySpecs.pnpID(vendor: vendor)
+        var primaries: DisplaySpecs.Primaries?
+        if let red = point("Red"), let green = point("Green"), let blue = point("Blue") {
+            primaries = .init(red: red, green: green, blue: blue)
+        }
+        let nativeRefresh = modes
+            .filter { $0.pixelWidth == native.0 && $0.pixelHeight == native.1 }
+            .map(\.refreshRate)
+            .max()
+        let maxRefresh = nativeRefresh ?? modes.map(\.refreshRate).max()
+
+        return DisplaySpecs(
+            manufacturer: pnp.map { DisplaySpecs.manufacturerName(pnp: $0) ?? $0 },
+            hardwareID: DisplaySpecs.hardwareID(vendor: vendor, product: CGDisplayModelNumber(display)),
+            primaries: primaries,
+            gamma: number("DisplayWhiteGamma").flatMap { $0 > 0 ? $0 : nil },
+            peakSDRNits: nits("NonReferencePeakSDRLuminance"),
+            peakHDRNits: nits("NonReferencePeakHDRLuminance"),
+            manufactureWeek: Int(number("DisplayWeekManufacture") ?? 0),
+            manufactureYear: Int(number("DisplayYearManufacture") ?? 0),
+            maxRefreshHz: maxRefresh.flatMap { $0 > 0 ? Int($0.rounded()) : nil },
+            connection: CGDisplayIsBuiltin(display) != 0 ? "Built-in" : nil
         )
     }
 

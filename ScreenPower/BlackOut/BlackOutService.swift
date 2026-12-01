@@ -100,7 +100,7 @@ final class BlackOutService {
         let newMain = BlackOutPolicy.replacementMain(turningOff: display.id, among: candidates)
         // Written before the call: if ScreenPower dies mid-transaction, the next launch still offers Turn On.
         remember(OffDisplayRecord(
-            uuid: uuid, lastDisplayID: display.id, name: display.name,
+            uuid: uuid, lastDisplayID: display.id, name: display.displayName,
             vendorID: display.vendorID, productID: display.productID, turnedOffAt: .now
         ))
         Log.blackOut.info("turning off \(display.name, privacy: .public) (\(display.id))")
@@ -108,7 +108,7 @@ final class BlackOutService {
         let gone = await registry.waitUntil(timeout: .seconds(5)) { !$0.contains { $0.uuid == uuid } }
         guard gone else {
             forget(uuid)
-            return fail(uuid, .didNotTurnOff(display.name, result))
+            return fail(uuid, .didNotTurnOff(display.displayName, result))
         }
         Log.blackOut.info("\(display.name, privacy: .public) is off (result \(result.rawValue))")
         await restoreModes(othersBefore)
@@ -195,7 +195,7 @@ final class BlackOutService {
         // Never re-issue the enable: doing it during the 2–4 s link handshake restarts the handshake.
         let result = await DisplayConfigurator.shared.setEnabled(true, display: resolveID(for: record), option: .permanently)
         guard await registry.waitUntil(timeout: .seconds(8), { $0.contains { $0.uuid == uuid } }) else {
-            throw ScreenPowerError.didNotComeBack(display.name, result)
+            throw ScreenPowerError.didNotComeBack(display.displayName, result)
         }
         Preferences.pendingReconnects.removeAll { $0.uuid == uuid }
     }
@@ -203,7 +203,7 @@ final class BlackOutService {
     /// First half of a soft reconnect: leaves the marker, then turns the display off.
     func beginBlink(_ display: DisplayInfo) async -> OffDisplayRecord {
         let record = OffDisplayRecord(
-            uuid: display.uuid, lastDisplayID: display.id, name: display.name,
+            uuid: display.uuid, lastDisplayID: display.id, name: display.displayName,
             vendorID: display.vendorID, productID: display.productID, turnedOffAt: .now
         )
         Preferences.pendingReconnects = Preferences.pendingReconnects.filter { $0.uuid != record.uuid } + [record]

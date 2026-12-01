@@ -28,6 +28,9 @@ struct DisplayCardView: View {
             } else {
                 scalingSection
             }
+            Divider()
+                .opacity(0.4)
+            DisplayDetailsView(display: display)
             if let error = model.error(for: display.uuid) {
                 Text(error)
                     .font(.system(size: 12))
@@ -118,7 +121,7 @@ struct DisplayCardView: View {
             IconTile(systemName: display.isBuiltin ? "laptopcomputer" : "display", highlighted: display.isMain)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
-                    Text(display.name)
+                    Text(display.displayName)
                         .font(.system(size: 14, weight: .semibold))
                         .lineLimit(1)
                     if display.isMain {
@@ -141,7 +144,7 @@ struct DisplayCardView: View {
             }
             .disabled(busy || !model.blackOut.isSupported || !model.blackOut.canTurnOff(display))
             .help(model.blackOut.canTurnOff(display)
-                ? "Power off \(display.name) (BlackOut)"
+                ? "Power off \(display.displayName) (BlackOut)"
                 : "The last visible display can't be turned off")
         }
     }

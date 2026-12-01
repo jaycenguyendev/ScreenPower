@@ -83,7 +83,7 @@ final class HiDPIOverrideService {
     /// holds exactly this ladder. A file ScreenPower didn't write is backed up so Remove can put it back.
     private func writeOverride(for display: DisplayInfo) throws {
         guard display.nativeWidth > 0, display.nativeHeight > 0 else {
-            throw ScreenPowerError.file("Couldn't read \(display.name)'s native resolution.")
+            throw ScreenPowerError.file("Couldn't read \(display.displayName)'s native resolution.")
         }
         let path = OverridePlist.path(vendor: display.vendorID, product: display.productID)
         let entries = OverridePlist.scaleResolutions(nativeWidth: display.nativeWidth, nativeHeight: display.nativeHeight)

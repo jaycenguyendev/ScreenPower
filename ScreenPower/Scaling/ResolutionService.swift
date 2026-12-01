@@ -25,7 +25,7 @@ final class ResolutionService {
         errors[uuid] = nil
         // A mirror's mode is driven by its source; setting it on the target hangs or fails.
         guard !display.isMirrorTarget else {
-            errors[uuid] = "\(display.name) is mirroring another display; change the size there."
+            errors[uuid] = "\(display.displayName) is mirroring another display; change the size there."
             return
         }
         busy.insert(uuid)
